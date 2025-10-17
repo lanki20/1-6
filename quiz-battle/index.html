@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>問答火力戰</title>
+  <!-- Tailwind CDN（GitHub Pages 可直接使用） -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PapaParse：解析 CSV（在 GitHub Pages 安全可靠） -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-gray-800 flex items-center justify-center min-h-screen p-4">
+  <div class="game-container shadow-2xl rounded-2xl flex flex-col relative overflow-hidden">
+    <!-- Start Screen -->
+    <div id="start-screen" class="absolute inset-0 flex flex-col items-center justify-center z-40 bg-gray-900 bg-opacity-80">
+      <h1 class="text-5xl md:text-6xl font-extrabold text-white mb-4 animate-pulse" style="text-shadow: 3px 3px 6px rgba(0,0,0,.4);">問答火力戰</h1>
+      <p class="text-xl text-yellow-300 mb-8">知識就是力量，速度決定勝負！</p>
+      <button id="start-btn" class="px-10 py-5 bg-green-500 text-white font-bold text-2xl rounded-xl shadow-lg hover:bg-green-600 transform hover:scale-105 transition-transform">開始遊戲</button>
+    </div>
+
+    <!-- Game UI -->
+    <div id="game-ui" class="flex flex-col h-full p-6 text-white hidden relative">
+      <header class="w-full grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <h2 class="text-2xl font-bold text-blue-300">玩家一</h2>
+            <span id="p1-firepower-text" class="text-2xl font-bold">0</span>
+          </div>
+          <div class="w-full firepower-bar-bg rounded-full h-6">
+            <div id="p1-firepower-bar" class="firepower-bar bg-blue-500 h-6 rounded-full" style="width:0%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <h2 class="text-2xl font-bold text-red-300">玩家二</h2>
+            <span id="p2-firepower-text" class="text-2xl font-bold">0</span>
+          </div>
+          <div class="w-full firepower-bar-bg rounded-full h-6">
+            <div id="p2-firepower-bar" class="firepower-bar bg-red-500 h-6 rounded-full" style="width:0%"></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="question-panel rounded-xl p-4 flex-grow mb-4 flex flex-col">
+        <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-2 mb-2">
+          <div id="status-bar" class="font-semibold text-lg text-yellow-300"></div>
+          <div class="w-full md:w-1/2 h-2 bg-gray-500 rounded-full overflow-hidden">
+            <div id="timer-bar-inner" class="h-full bg-yellow-400"></div>
+          </div>
+        </div>
+        <div id="question" class="text-2xl md:text-3xl font-semibold text-center flex-grow flex items-center justify-center"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="player-panel border-2 border-blue-400 rounded-xl p-4">
+          <div class="mb-2 text-blue-200 font-bold">玩家一選項</div>
+          <div id="p1-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+        <div class="player-panel border-2 border-red-400 rounded-xl p-4">
+          <div class="mb-2 text-red-200 font-bold">玩家二選項</div>
+          <div id="p2-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Minigame Overlay -->
+      <div id="minigame-ui" class="absolute inset-0 z-20 bg-gray-900 bg-opacity-90 flex-col items-center justify-center p-8 hidden">
+        <h2 id="minigame-title" class="text-4xl md:text-5xl font-bold text-white mb-4 animate-bounce">火力對決！</h2>
+        <p id="minigame-instructions" class="text-2xl text-yellow-300 mb-8">瘋狂點擊你的按鈕！</p>
+        <div class="w-full h-16 bg-gray-700 rounded-full overflow-hidden border-4 border-gray-500 relative">
+          <div id="tug-of-war-bar-inner" style="transform: translateX(0%);"></div>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-1.5 h-full bg-white opacity-50"></div>
+          </div>
+        </div>
+        <div class="w-full flex justify-between mt-2 text-white font-bold text-lg px-2">
+          <span>玩家一</span>
+          <span>玩家二</span>
+        </div>
+        <div class="mt-8 flex w-full justify-around items-center gap-4">
+          <button id="p1-minigame-btn" class="minigame-btn text-white font-bold text-2xl md:text-3xl rounded-2xl shadow-lg bg-blue-600 hover:bg-blue-700 p-6 md:p-8 w-48 md:w-64 h-28 md:h-32">P1<br>(空白鍵)</button>
+          <div id="minigame-timer" class="text-5xl md:text-6xl font-bold text-white">10</div>
+          <button id="p2-minigame-btn" class="minigame-btn text-white font-bold text-2xl md:text-3xl rounded-2xl shadow-lg bg-red-600 hover:bg-red-700 p-6 md:p-8 w-48 md:w-64 h-28 md:h-32">P2<br>(Enter)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen" class="absolute inset-0 flex flex-col items-center justify-center z-30 bg-gray-900 bg-opacity-95 text-white hidden">
+      <h1 id="end-title" class="text-5xl md:text-6xl font-extrabold mb-4">遊戲結束！</h1>
+      <p id="end-winner" class="text-2xl md:text-4xl text-yellow-300 mb-8"></p>
+      <div class="text-xl md:text-2xl">
+        <p>玩家一火力: <span id="end-p1-score" class="font-bold"></span></p>
+        <p>玩家二火力: <span id="end-p2-score" class="font-bold"></span></p>
+      </div>
+      <button id="restart-btn" class="mt-10 px-10 py-5 bg-green-500 font-bold text-2xl rounded-xl shadow-lg hover:bg-green-600 transform hover:scale-105 transition-transform">重新開始</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

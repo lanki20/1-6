@@ -1,0 +1,54 @@
+/* 問答火力戰：基本樣式（Tailwind 為主，這裡補上自定義） */
+:root {
+  --card: #0f172a; /* slate-900 */
+  --muted: rgba(255,255,255,.08);
+}
+
+html, body {
+  height: 100%;
+}
+
+.game-container {
+  width: min(1100px, 100%);
+  min-height: min(720px, 92vh);
+  background: linear-gradient(180deg, rgba(30,41,59,0.95), rgba(15,23,42,0.95));
+  border: 1px solid rgba(255,255,255,.08);
+}
+
+/* 問題面板 */
+.question-panel {
+  background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+  border: 1px solid rgba(255,255,255,.06);
+}
+
+/* 火力槽背景 */
+.firepower-bar-bg {
+  background: rgba(255,255,255,.15);
+}
+
+/* Minigame 拔河條 */
+#tug-of-war-bar-inner {
+  position: absolute;
+  inset: 0;
+  left: -50%;
+  width: 200%;
+  background: linear-gradient(to right, rgba(59,130,246,0.75) 50%, rgba(239,68,68,0.75) 50%);
+  transform: translateX(0%);
+  transition: transform 50ms linear;
+}
+
+/* 倒數條動畫由 JS 控制寬度與時長 */
+#timer-bar-inner {
+  width: 100%;
+  transition-timing-function: linear;
+  transition-property: width;
+}
+
+/* 選項按鈕共用樣式（JS 產生元素會加 Tailwind 類別） */
+.option-btn[disabled] {
+  opacity: .75;
+  cursor: not-allowed;
+}
+
+/* 改善點擊範圍 */
+button { touch-action: manipulation; }
